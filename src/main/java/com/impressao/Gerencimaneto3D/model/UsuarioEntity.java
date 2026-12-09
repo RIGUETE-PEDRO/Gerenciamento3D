@@ -8,6 +8,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import java.time.LocalDateTime;
+
 @Getter
 @Setter
 @Entity
@@ -21,6 +23,8 @@ public class UsuarioEntity {
     private String nome;
     private String email;
     private String senha;
+    private String token_recuperacao;
+    private LocalDateTime token_expira_em;
 
     public UsuarioEntity() {
     }

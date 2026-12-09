@@ -1,0 +1,10 @@
+FROM eclipse-temurin:25-jdk
+
+WORKDIR /app
+
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+
+RUN chmod +x mvnw && ./mvnw -B dependency:go-offline
+
+CMD ["sh", "./mvnw", "-B", "spring-boot:run"]

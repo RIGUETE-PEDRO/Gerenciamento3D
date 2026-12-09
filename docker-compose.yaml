@@ -1,32 +1,39 @@
 services:
   postgres:
     image: postgres:16
-    container_name: impressao3d-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: impressao3d
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-impressao3d}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     volumes:
       - ./Banco:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d impressao3d"]
+      test: ["CMD-SHELL", "psql -U $${POSTGRES_USER} -d $${POSTGRES_DB} -c 'SELECT 1' > /dev/null"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   app:
     build:
-      context: ./target/docker-context
-      dockerfile: Dockerfile
-    container_name: impressao3d-app
-    restart: unless-stopped
+      context: .
+      dockerfile: Dockerfile.dev
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/impressao3d
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-impressao3d}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports:
-      - "8181:8080"
+      - "${APP_PORT:-8181}:8080"
+    volumes:
+      - ./src:/app/src
+      - ./pom.xml:/app/pom.xml:ro
+      - ./target:/app/target
+      - maven_cache:/root/.m2
+
+volumes:
+  maven_cache:
